@@ -220,7 +220,45 @@ else:
 # ============================================================
 # ROOM 2 — FORGOTTEN LIBRARY:
 # ============================================================
+    if room == "Forgotten Library":
 
+        st.title("ARCHIVE 002")
+        st.write("THE FORGOTTEN LIBRARY")
+        st.write("BLACKWOOD MANOR | RESTRICTED ARCHIVE")
+        
+        show_room("The Forgotten Library", "You leave the entrance hall and make your way into the forgotten library. Towering bookshelves line the walls, covered in dust and cobwebs. Old books and papers are scattered across the floor. It looks as though nobody has entered this room for years.")
+
+        if not st.session_state.action_complete:
+            st.subheader("RESEARCH ACTIVITIES")
+            st.write("01 - BOOKSHELF RESEARCH")
+            st.write("Search the old books.")
+
+            if st.button("Search the bookshelves"):
+                outcome = "The player discovers old books on supernatural creatures, eternal life and the price that must be paid"
+                story = generate_story("The Forgotten Library", "You walk over to some old bookshelves", outcome, "Your suprised at what you find")
+                st.warning(story)
+
+            st.write("02 - WRITING DESK")
+            st.write("Examine Lord Blackwood's old letters.")
+
+            if st.button("Examine the Desk"):
+                outcome = "The player discovers letters revealing Lord Blackwood's obsession with eternal life."
+                story = generate_story("The Forgotten Library", "You see a desk littered with old letters", outcome, "You get a strange feeling about the lord after readinng them")
+                st.warning(story)
+
+            st.write("03 - SCATTERED PAPERS")
+            st.write("Search the scattered papers on the floor")
+
+            if st.button("Seacrh the Papers"):
+                outcome = "The player searches the scattered papers on the floor they discover a piece of paper that reads 'The year the bargain was sealed is the key to what lies hidde. Rememeber the year: 1897"
+                story = generate_story("The Forgotten Library", "You crouch down to look through the scattered papers", outcome, "You found a piece of paper with a code on it you put it away for now")
+                add_item("Combination code - 1897")
+                set_results("success", story, "item")
+                st.rerun()
+
+        else:
+            show_results()
+            show_move_on_button()
 # ============================================================
 # ROOM 3 — HAUNTED BALLROOM:
 # ============================================================

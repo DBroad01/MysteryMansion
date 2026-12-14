@@ -80,6 +80,67 @@ def generate_story(room, action, outcome, fallback):
 # ============================================================
 # REUSABLE FUCTIONS:
 # ============================================================
+def show_room(title, description):
+    st.header(title)
+    st.subheader(description)
+
+def show_player_info():
+    st.subheader(f"Name: {st.session_state.player_name}")
+    left_column, right_column = st.columns(2)
+    with left_column:
+        healthBar = st.progress(st.session_state.health / st.session_state.max_health, text=f"Health: {st.session_state.health}/{st.session_state.max_health}",)
+    with right_column:
+        with st.expander("Inventory"):
+            for item in st.session_state.inventory:
+                st.write(item)
+    st.caption(
+        f"Room {st.session_state.room_number + 1} "
+        f"of {len(st.session_state.rooms)}")
+    st.divider()
+
+def set_results(result_type, message, value=""):
+    st.session_state.result_type = result_type
+    st.session_state.result_message = message
+    st.session_state.result_value = value
+    st.session_state.action_complete = True
+    st.rerun()
+
+def show_results():
+    result = st.session_state.result_type
+    message = st.session_state.result_message
+    value = st.session_state.result_value
+    if result == "item":
+        st.success(f"📝 ACQUIRED: {value}" )
+        st.write(message)
+    elif result == "damage":
+        st.error(f"🩸 DAMAGE: You lose {value} HP")
+    elif result == "heal":
+        st.success(f"✚ HEALED: you recover {value} HP")
+    else:
+        st.info(message)
+
+def show_move_on_button(text ="Move On"):
+    if st.button(text):
+        move_on()
+
+def add_item(item):
+    if item not in st.session_state.inventory:
+        st.session_state.inventory.append(item)
+
+def has_item(item):
+    return item in st.session_state.inventory
+
+def remove_item(item):
+    if has_item(item):
+        st.session_state.inventory.remove(item)
+
+def take_damage(amount):
+    st.session_state.health = max(0, st.session_state.health - amount)
+
+def heal_player(amount):
+    old_health = st.session_state.health
+    st.session_state.health = min(st.session_state.max_health, st.session_state.health + amount)
+    return st.session_state.health - old_health
 
 # ============================================================
 # GAME MECHANICS:

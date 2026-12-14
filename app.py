@@ -4,6 +4,9 @@ import random
 from dotenv import load_dotenv
 from google import genai
 
+if load_dotenv is not None:
+    load_dotenv()
+
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key is not None else None
 # ============================================================
@@ -41,11 +44,11 @@ def move_on():
     st.session_state.result_type = ""
     st.session_state.result_message = ""
     st.session_state.result_value = ""
-    st.rerun
+    st.rerun()
 
 
 def current_room():
-    return st.session_state[st.session_state.room_number]
+    return st.session_state.rooms[st.session_state.room_number]
 
 def generate_story(room, action, outcome, fallback):
     if client is None:
@@ -145,15 +148,75 @@ def heal_player(amount):
 # ============================================================
 # GAME MECHANICS:
 # ============================================================
+def roll_dice(maxNumber):
+    return random.randint(1, maxNumber)
+
+def chance_encounter(button_text, room, action, success_number, success_outcome, success_fallback, failure_outcome, failure_fallback, damage):
+    if st.button(button_text):
+        roll = roll_dice(20)
+        if roll >= success_number:
+            story = generate_story(room, action, success_outcome, success_fallback)
+            set_results("success", story)
+        else:
+            take_damage(damage)
+            story = generate_story(room, action, failure_outcome, failure_fallback)
+            set_results("damage", story, damage)
+        st.rerun
 
 # ============================================================
 # START SCREEN + INTRODUCTION + NAME INPUT:
 # ============================================================
+if not st.session_state.game_started:
+    st.write("You receive a mysterious invitation from Lord Blackwood, asking for help to investigate the strange occourances happening at his mansion. " \
+    "He promises a generous reward for your assistance.")
+    st.subheader("Welcome stranger. . To Blackwood manor.")
+    entered_name = st.text_input("Please tell me your name?")
+    if st.button("Enter the Manor"):
+        if entered_name.strip():
+            start_game(entered_name.strip())
+            st.rerun()
+        else:
+            st.warning("Please enter your name first!")
+
+else:
+    show_player_info()
+    room = current_room()
+
+    if st.session_state.health <= 0:
+        show_room("💀 Game Over", "Your strength fades, your knees buckle, and the darkness begins to consume you. The manor has claimed yet another soul.")
+        st.error("You failed to overcome the darkness of the manor")
+        if st.button("Restart"):
+            restart_game()
+        st.stop()
 
 # ============================================================
 # ROOM 1 — ENTRANCE HALL:
 # ============================================================
-
+    if room == "Entrance Hall":
+        show_room("The Entrance Hall", "You walk inside. The heavy front doors slam shut behind you. Dust covers the furniture, and cobwebs hang from the ceiling. You notice a large portrait a head of you.")
+        if not st.session_state.action_complete:
+            left, middle, right = st.columns(3)
+            with left:
+                if st.button("Try the front door"):
+                    outcome = "The player trys the big heavvy front doors but it seems to be tightly locked"
+                    story = generate_story("The Entrance Hall", "You jump at the sound of the door and turn around", outcome, "You push and pull with all your might but the doors wont open, you are trapped..")
+                    st.warning(story)
+            with middle:
+                if st.button("Search the entrance hall"):
+                    outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
+                    story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
+                    add_item("Small Brass Key")
+                    set_results("success", story)
+            with right:
+                if st.button("Inspect the portrait"):
+                    outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
+                    story = generate_story("The Entrance Hall", "You continue through the hallway", outcome, "You see nothing unsual and decides to leave.")
+                    set_results("success", story)
+                    st.rerun()
+        else:
+            show_results()
+            show_move_on_button()
+    
 # ============================================================
 # ROOM 2 — FORGOTTEN LIBRARY:
 # ============================================================

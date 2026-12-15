@@ -27,7 +27,7 @@ def start_game(name):
     st.session_state.health = 20
     st.session_state.max_health = 20
     st.session_state.inventory = []
-    st.session_state.rooms = ["Entrance Hall", "Forgotten Library", "Haunted Ballroom", "Abandoned Kitchen", "Lord's Bedroom", "Secret Passageway", "Ritual Room"]
+    st.session_state.rooms = ["Entrance Hall", "Forgotten Library", "Haunted Ballroom", "Abandoned Kitchen", "Lord's Bedroom", "Secret Passageway", "Ritual Chamber"]
     st.session_state.room_number = 0
     st.session_state.result_type = ""
     st.session_state.result_message = ""
@@ -37,6 +37,8 @@ def start_game(name):
     st.session_state.combat_started = False
     st.session_state.bedroom_panel_found = False
     st.session_state.bedroom_panel_open = False
+    st.session_state.ritual_ending = None
+    st.session_state.ritual_story = ""
 
 def restart_game():
     st.session_state.clear()
@@ -255,7 +257,7 @@ else:
                     outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
                     story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
                     add_item("Small Brass Key")
-                    set_results("success", story)
+                    set_results("item", story, "Small Brass Key")
             with right:
                 if st.button("Inspect the portrait"):
                     outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
@@ -366,14 +368,18 @@ else:
 
             st.write("03 - THE TABLE")
             if st.button("Examine the table"):
-                if has_item("Small Brass Key"):
+                found_potion = has_item("Small Brass Key")
+                if found_potion:
                     outcome = "The player takes a look at the large wooden table in front of them. resting on the top is a locked wooden box, they open it to find a vial of red liquid. It smells sweet"
                     add_item("Health Potion")
                     remove_item("Small Brass Key")
                 else:
                     outcome = "The Player takes a look at the table and comes across a locked wooden box, they have no way to open it."
                 story = generate_story("The Abandoned Kitchen", "You decide to take alook at the items on top of the table", outcome, outcome)
-                set_results("success", story)
+                if found_potion:
+                    set_results("item", story, "Health Potion")
+                else:
+                    set_results("success", story)
             st.divider()
         if st.session_state.action_complete:
             show_results()
@@ -458,5 +464,50 @@ else:
         show_move_on_button()
 
 # ============================================================
-# ENDING - RITUAL SITE:
+# ENDING - RITUAL CHAMBER:
 # ============================================================
+    if room == "Ritual Chamber":
+        st.title("FINAL RECORD 007")
+        st.subheader("THE RITUAL CHAMBER")
+        st.write("BLACKWOOD MANOR | FINAL ENCOUNTER")
+
+        show_room("The Ritual Chamber", "The passageway opens up into a large underground chamber. An ancient alter stands in the middle of the room, surrounded by burning candles and strange symbols etched into the stone floor.")
+        
+        st.subheader("HOSTILE ENTITY: THE HOLLOWED ONE")
+        st.write("A dark shape begins to emerges from the darkness. A tall, twisted, monstrous shadow with unnaturally thin limbs and pale glowing eyes stands before you. It speaks and offers you a deal. 'You cannot escape me. But perhaps we can come to an arrangement. Serve me, and you might just leave this place alive..'")
+
+        if st.session_state.ritual_ending is None:
+            st.write("01 - FIGHT THE HOLLOWED ONE")
+            if st.button("Fight"):
+                roll = random.randint(1, 10)
+                if roll >= 6:
+                    outcome = "The player turns down the offer and choose to fight after a long and rough battle the player finally manages to defeat The Hollowed One, the creature lets out a terrible screeching scream resulting in the manors walls start to crumble around the player, they manage to get out of there just in time. The nightmare of the manor is finally over."
+                    st.session_state.ritual_ending = "Ending 1"
+                else:
+                    st.session_state.health -= 3
+                    outcome = "The player turns down the offer and decides to fight but after multiple strikes and attempts to beat the hollowed in the end it is just too powerful for them to overcome. in the end the hollowed one gives a menacing laugh before taking the players soul, they are now trapped in the manor forever"
+                    st.session_state.ritual_ending = "Ending 2"
+
+                story = generate_story("The Ritual Chamber", "You decide to turn down the offer and fight", outcome, outcome)
+                st.session_state.ritual_story = story
+                st.rerun()
+
+            st.write("02 - ACCEPTING THE DEAL")
+            if st.button("Accept"):
+                outcome = "The player decides to think about the offer and decides hes life is more important. They think that if they accept they will get to leave the place alive. But the hollowed one has decieved them and makes the player its servent. Destined to do its bidding, send out invitations for other unsuspecting victims the hollowed one can devour"
+                story = generate_story("The Ritual Chamber", "You decide to take the creature's offer thinking it will out you to leave", outcome, "In the end The Hollowed One decieves you")
+                st.session_state.ritual_story = story
+                st.session_state.ritual_ending = "Ending 3"
+                st.rerun()
+
+        else:
+            if st.session_state.ritual_ending == "Ending 1":
+                st.success("Ending 1 - Freedom")
+            elif st.session_state.ritual_ending == "Ending 2":
+                st.error("Ending 2 - Another Lost Soul")
+            elif st.session_state.ritual_ending == "Ending 3":
+                st.warning("Ending 3 - The New Servent")
+
+            st.write(st.session_state.ritual_story)
+            if st.button("RESTART"):
+                restart_game()

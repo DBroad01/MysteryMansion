@@ -175,7 +175,7 @@ def chance_encounter(button_text, room, action, success_number, success_outcome,
             take_damage(damage)
             story = generate_story(room, action, failure_outcome, failure_fallback)
             set_results("damage", story, damage)
-        st.rerun
+        st.rerun()
 
 def attack_ghost():
     st.session_state.combat_started = True
@@ -201,6 +201,16 @@ def attack_ghost():
         set_results("damage", story, damage)
     else:
         set_results("banished", story)
+
+def use_potion():
+    potion_name = "Health Potion"
+    if not has_item(potion_name) and has_item("Heath Potion"):
+        potion_name = "Heath Potion"
+    if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
+        if st.button("Use Health Potion"):
+            recovered = heal_player(10)
+            remove_item(potion_name)
+            set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
 
 # ============================================================
 # START SCREEN + INTRODUCTION + NAME INPUT:
@@ -289,7 +299,7 @@ else:
                 outcome = "The player searches the scattered papers on the floor they discover a piece of paper that reads 'The year the bargain was sealed is the key to what lies hidde. Rememeber the year: 1897"
                 story = generate_story("The Forgotten Library", "You crouch down to look through the scattered papers", outcome, "You found a piece of paper with a code on it you put it away for now")
                 add_item("Combination code - 1897")
-                set_results("success", story, "item")
+                set_results("item", story, "Combination code - 1897")
                 st.rerun()
             st.divider()
 
@@ -368,14 +378,7 @@ else:
         if st.session_state.action_complete:
             show_results()
             show_move_on_button()
-        potion_name = "Health Potion"
-        if not has_item(potion_name) and has_item("Heath Potion"):
-            potion_name = "Heath Potion"
-        if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
-            if st.button("Use Health Potion"):
-                recovered = heal_player(10)
-                remove_item(potion_name)
-                set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
+        use_potion()
 
 # ============================================================
 # ROOM 5 — LORD'S BEDROOM:
@@ -429,17 +432,30 @@ else:
             else:
                 st.success("The hidden panel is open.")
                 show_move_on_button()
-        potion_name = "Health Potion"
-        if not has_item(potion_name) and has_item("Heath Potion"):
-            potion_name = "Heath Potion"
-        if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
-            if st.button("Use Health Potion"):
-                recovered = heal_player(10)
-                remove_item(potion_name)
-                set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
+        use_potion()
 # ============================================================
 # ROOM 6 — SECRECT PASSAGEWAY:
 # ============================================================
+    if room == "Secret Passageway":
+
+        st.title("PASSAGE RECORD 006")
+        st.subheader("THE HIDDEN PASSAGE")
+        st.write("BLACKWOOD MANOR | RESTRICTED ACCESS")
+
+        show_room("The Secret Passageway", "You step into the narrow stone passageway. The walls are damp, cobwebs everywhere and strange markings have been carved into the stone")
+
+        st.subheader("RECOVERED INSCRIPTION")
+        st.write("'A soul for a soul. A life for eternity.' 'The bargain must be honoured.'")
+        st.divider()
+
+        st.subheader("INVESTIGATION CONCLUSION")
+        st.write("Lord Blackwood sacrificed a soul in exchange for eternal life. Whoever or whatever he made his bargain with is waiting somewhere beyond this passage.")
+
+        if st.session_state.action_complete:
+            show_results()
+
+        use_potion()
+        show_move_on_button()
 
 # ============================================================
 # ENDING - RITUAL SITE:

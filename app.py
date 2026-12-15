@@ -35,6 +35,8 @@ def start_game(name):
     st.session_state.action_complete = False
     st.session_state.ghost_defeated = False
     st.session_state.combat_started = False
+    st.session_state.bedroom_panel_found = False
+    st.session_state.bedroom_panel_open = False
 
 def restart_game():
     st.session_state.clear()
@@ -130,6 +132,7 @@ def show_results():
         st.write(message)
     elif result == "heal":
         st.success(f"✚ HEALED: you recover {value} HP")
+        st.write(message)
     else:
         st.info(message)
 
@@ -308,7 +311,7 @@ else:
                     take_damage(3)
                     outcome = "The player escapes the ballroom, but the ghost lands a warning strike as they leave"
                     story = generate_story("The Haunted Ballroom", "You flee from Lord Blackwood", outcome, outcome,)
-                    set_results("escaped", story)
+                    set_results("escaped", story,)
                 st.divider()
                 
                 st.write("02 - ATTACK THE GHOST")
@@ -353,23 +356,87 @@ else:
 
             st.write("03 - THE TABLE")
             if st.button("Examine the table"):
-                if "Small Brass Key" in st.session_state.inventory:
+                if has_item("Small Brass Key"):
                     outcome = "The player takes a look at the large wooden table in front of them. resting on the top is a locked wooden box, they open it to find a vial of red liquid. It smells sweet"
-                    add_item("Heath Potion")
-                    st.session_state.inventory.remove("Small Brass Key")
+                    add_item("Health Potion")
+                    remove_item("Small Brass Key")
                 else:
                     outcome = "The Player takes a look at the table and comes across a locked wooden box, they have no way to open it."
                 story = generate_story("The Abandoned Kitchen", "You decide to take alook at the items on top of the table", outcome, outcome)
                 set_results("success", story)
-            st.divider()    
+            st.divider()
         if st.session_state.action_complete:
             show_results()
             show_move_on_button()
+        potion_name = "Health Potion"
+        if not has_item(potion_name) and has_item("Heath Potion"):
+            potion_name = "Heath Potion"
+        if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
+            if st.button("Use Health Potion"):
+                recovered = heal_player(10)
+                remove_item(potion_name)
+                set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
 
 # ============================================================
 # ROOM 5 — LORD'S BEDROOM:
 # ============================================================
+    if room == "Lord's Bedroom":
+        show_room("The Lord's Bedroom", "You enter a large, gloomy bedroom. There's an enormous four-poster bed, an old writing desk, dusty furniture and another portrait of Lord Blackwood.")
 
+        st.title("PERSONAL RECORD 005")
+        st.subheader("LORD BLACKWOOD'S BEDROOM")
+        st.write("BLACKWOOD MANOR | PRIVATE QUARTERS")
+
+        st.subheader("PERSONAL INVESTIGATION")
+
+        st.write("THE WRITING DESK")
+        if st.button("Seach the desk"):
+            outcome = "The player comes across a writing desk littered with old letters containing Lord Blackwoods growing desperation and obsession with eternal life."
+            story = generate_story("The Lord's Bedroom", "As you walk through the room you see an old writing desk", outcome, "You finally understand whats happening here.")
+            st.warning(story)
+        st.divider()
+
+        st.write("02 - THE BED")
+        if st.button("Examine the bed"):
+            outcome = "The player looks at the bed and finds nothing but ragged sheets and laid out old clothes. Looks like no one has touched them in years"
+            story = generate_story("The Lord's Bedroom", "You look over at the bed", outcome, "You find nothing of interest")
+            st.warning(story)
+        st.divider()
+
+        st.write("03 - THE PORTRAIT")
+        if st.button("Examine the portrait"):
+            st.session_state.bedroom_panel_found = True
+            outcome = "The player notices something unsual about the wall behind the portrait. Taking down the portrait reveals a hidden panel with a four digit code lock "
+            story = generate_story("The Lord's Bedroom", "You walk over to the portrait", outcome, "It reveals a secret passageway")
+            set_results("success", story)
+        st.divider()
+        if st.session_state.action_complete:
+            show_results()
+
+        if st.session_state.get("bedroom_panel_found", False):
+            if not st.session_state.get("bedroom_panel_open", False):
+                st.subheader("HIDDEN PANEL")
+                st.write("Enter the four-digit combination.")
+                bedroom_code = st.text_input("Combination", max_chars=4, key="bedroom_code")
+                if st.button("Enter"):
+                    if bedroom_code == "1897":
+                        st.session_state.bedroom_panel_open = True
+                        outcome = "The Player correctly puts in the code, they hear a lock click open and a part of the wall starts sliding open."
+                        story = generate_story("Hidden Panel", "You put in the combination", outcome, "You step into the mysterious hallway")
+                        set_results("success", story)
+                    else:
+                        st.warning("Password is wrong. Please try agin")
+            else:
+                st.success("The hidden panel is open.")
+                show_move_on_button()
+        potion_name = "Health Potion"
+        if not has_item(potion_name) and has_item("Heath Potion"):
+            potion_name = "Heath Potion"
+        if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
+            if st.button("Use Health Potion"):
+                recovered = heal_player(10)
+                remove_item(potion_name)
+                set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
 # ============================================================
 # ROOM 6 — SECRECT PASSAGEWAY:
 # ============================================================

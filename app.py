@@ -33,6 +33,8 @@ def start_game(name):
     st.session_state.result_message = ""
     st.session_state.result_value = ""
     st.session_state.action_complete = False
+    st.session_state.ghost_defeated = False
+    st.session_state.combat_started = False
 
 def restart_game():
     st.session_state.clear()
@@ -52,7 +54,7 @@ def current_room():
 
 def generate_story(room, action, outcome, fallback):
     if client is None:
-        return fallback, "No API Key Found."
+        return fallback
     inventory_text = ", ".join(st.session_state.inventory)
     prompt = f"""You are a narrator for a gothic, dark and mysterious adventure game.
     Player: {st.session_state.player_name}
@@ -78,6 +80,7 @@ def generate_story(room, action, outcome, fallback):
         return fallback
     except Exception as error:
         st.error(f"Gemini Error: {error}")
+        return fallback
         
 
 # ============================================================
@@ -117,6 +120,13 @@ def show_results():
         st.write(message)
     elif result == "damage":
         st.error(f"🩸 DAMAGE: You lose {value} HP")
+        st.write(message)
+    elif result == "banished":
+        st.success("The ghost is banished!")
+        st.write(message)
+    elif result == "escaped":
+        st.warning("You escape the ballroom.")
+        st.write(message)
     elif result == "heal":
         st.success(f"✚ HEALED: you recover {value} HP")
     else:
@@ -162,6 +172,31 @@ def chance_encounter(button_text, room, action, success_number, success_outcome,
             story = generate_story(room, action, failure_outcome, failure_fallback)
             set_results("damage", story, damage)
         st.rerun
+
+def attack_ghost():
+    st.session_state.combat_started = True
+    roll = roll_dice(20)
+    damage = 0
+    if roll >= 15:
+        st.session_state.ghost_defeated = True
+        outcome = "The Player somehow manages to drive the ghost away"
+    elif roll >= 7:
+        damage = 3
+        outcome = "The player charges forward the ghost just wants you to run so he gives you a small hit hoping it was change your mind"
+    elif roll >= 2:
+        damage = 5
+        outcome = "The player is scared to move making the ghost more irritated and decide to attack the player more intensely"
+    else:
+        damage = 8
+        outcome = "The player seems to notice the ghost is full of rage"
+
+    if damage:
+        take_damage(damage)
+    story = generate_story("The Haunted Ballroom", "You take on Lord Blackwood", outcome, outcome)
+    if damage:
+        set_results("damage", story, damage)
+    else:
+        set_results("banished", story)
 
 # ============================================================
 # START SCREEN + INTRODUCTION + NAME INPUT:
@@ -237,6 +272,7 @@ else:
                 outcome = "The player discovers old books on supernatural creatures, eternal life and the price that must be paid"
                 story = generate_story("The Forgotten Library", "You walk over to some old bookshelves", outcome, "Your suprised at what you find")
                 st.warning(story)
+            st.divider()
 
             st.write("02 - WRITING DESK")
             st.write("Examine Lord Blackwood's old letters.")
@@ -245,6 +281,7 @@ else:
                 outcome = "The player discovers letters revealing Lord Blackwood's obsession with eternal life."
                 story = generate_story("The Forgotten Library", "You see a desk littered with old letters", outcome, "You get a strange feeling about the lord after readinng them")
                 st.warning(story)
+            st.divider()
 
             st.write("03 - SCATTERED PAPERS")
             st.write("Search the scattered papers on the floor")
@@ -255,6 +292,7 @@ else:
                 add_item("Combination code - 1897")
                 set_results("success", story, "item")
                 st.rerun()
+            st.divider()
 
         else:
             show_results()
@@ -262,6 +300,32 @@ else:
 # ============================================================
 # ROOM 3 — HAUNTED BALLROOM:
 # ============================================================
+    if room == "Haunted Ballroom":
+        show_room("The Haunted ballroom", "As you step into the ballroom, a grand piano begins playing by itself. The music is slow and haunting. Suddenly, the music stops. A pale figure appears beside the piano. He's clothes are torn, his face is ghostly and his eyes are filled with fear. He whispers: 'You shouldnd not have come here.. He knows you are here.'' He turns towards you and says 'Leave this place… or die!!'")
+        if not st.session_state.action_complete:
+            st.subheader("INCIDENT REPORT")
+            st.write("HOSTILE ENTITY: LORD BLACKWOOD")
+            if not st.session_state.combat_started:
+                st.write("01 - LEAVE THE GHOST")
+                if st.button("Leave"):
+                    take_damage(3)
+                    outcome = "The player escapes the ballroom, but the ghost lands a warning strike as they leave"
+                    story = generate_story("The Haunted Ballroom", "You flee from Lord Blackwood", outcome, outcome,)
+                    set_results("escaped", story)
+                st.divider()
+                
+                st.write("02 - ATTACK THE GHOST")
+            else:
+                st.write("ATTACK THE GHOST")
+            if st.button("Attack the Ghost"):
+                attack_ghost()
+        if st.session_state.action_complete:
+            show_results()
+            if st.session_state.ghost_defeated or st.session_state.result_type == "escaped":
+                show_move_on_button()
+            elif st.button("Attack Again"):
+                attack_ghost()
+
 
 # ============================================================
 # ROOM 4 — ABANDONED KITCHEN:

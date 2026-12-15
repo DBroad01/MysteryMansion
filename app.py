@@ -68,7 +68,8 @@ def generate_story(room, action, outcome, fallback):
     Use atmospheric gothic intense fantasy language.
     Do not change the outcome.
     Do not change health or inventory.
-    Do not introduce new choices."""
+    Do not introduce new choices.
+    Do not use players name."""
 
     try:
         interaction = client.interactions.create(
@@ -265,9 +266,8 @@ else:
 
         if not st.session_state.action_complete:
             st.subheader("RESEARCH ACTIVITIES")
-            st.write("01 - BOOKSHELF RESEARCH")
-            st.write("Search the old books.")
 
+            st.write("01 - BOOKSHELF RESEARCH")
             if st.button("Search the bookshelves"):
                 outcome = "The player discovers old books on supernatural creatures, eternal life and the price that must be paid"
                 story = generate_story("The Forgotten Library", "You walk over to some old bookshelves", outcome, "Your suprised at what you find")
@@ -275,8 +275,6 @@ else:
             st.divider()
 
             st.write("02 - WRITING DESK")
-            st.write("Examine Lord Blackwood's old letters.")
-
             if st.button("Examine the Desk"):
                 outcome = "The player discovers letters revealing Lord Blackwood's obsession with eternal life."
                 story = generate_story("The Forgotten Library", "You see a desk littered with old letters", outcome, "You get a strange feeling about the lord after readinng them")
@@ -284,8 +282,6 @@ else:
             st.divider()
 
             st.write("03 - SCATTERED PAPERS")
-            st.write("Search the scattered papers on the floor")
-
             if st.button("Seacrh the Papers"):
                 outcome = "The player searches the scattered papers on the floor they discover a piece of paper that reads 'The year the bargain was sealed is the key to what lies hidde. Rememeber the year: 1897"
                 story = generate_story("The Forgotten Library", "You crouch down to look through the scattered papers", outcome, "You found a piece of paper with a code on it you put it away for now")
@@ -302,6 +298,7 @@ else:
 # ============================================================
     if room == "Haunted Ballroom":
         show_room("The Haunted ballroom", "As you step into the ballroom, a grand piano begins playing by itself. The music is slow and haunting. Suddenly, the music stops. A pale figure appears beside the piano. He's clothes are torn, his face is ghostly and his eyes are filled with fear. He whispers: 'You shouldnd not have come here.. He knows you are here.'' He turns towards you and says 'Leave this place… or die!!'")
+        
         if not st.session_state.action_complete:
             st.subheader("INCIDENT REPORT")
             st.write("HOSTILE ENTITY: LORD BLACKWOOD")
@@ -330,6 +327,44 @@ else:
 # ============================================================
 # ROOM 4 — ABANDONED KITCHEN:
 # ============================================================
+    if room == "Abandoned Kitchen":
+        show_room("The Abandoned Kitchen", "You leave the ballroom and stumble into a neglected kitchen with dusty cupboards, rusty pots and pans, an old fireplace and a large wooden table. ")
+
+        st.title("KITCHEN RECORD 004")
+        st.subheader("THE ABANDONED KITCHEN")
+        st.write("BLACKWOOD MANOR | PROPERTY CONDITION: NEGLECTED")
+
+        st.subheader("INVESTIGATION RECORDS")
+        if not st.session_state.action_complete:
+
+            st.write("01 - THE CUPBOARDS")
+            if st.button("Search cupboards"):
+                outcome = "The player walks over to the cupboards, nothing but dust and decay, they find nothing useful"
+                story = generate_story("The Abandoned Kitchen", "You walk over to the cupoards hoping to find something useful", outcome, "You close the cupboard doors and move on")
+                set_results("success", story)
+            st.divider()
+
+            st.write("02 - THE FIREPLACE")
+            if st.button("Examine the fireplace"):
+                outcome = "The player examines the fireplace but sees nothing but ash and burnt parchments, someone clearly wanted to get rid of it"
+                story = generate_story("The Abandoned Kitchen", "You decide to take a look at the fireplace", outcome, "You find nothing and decide to move on")
+                set_results("success", story)
+            st.divider()
+
+            st.write("03 - THE TABLE")
+            if st.button("Examine the table"):
+                if "Small Brass Key" in st.session_state.inventory:
+                    outcome = "The player takes a look at the large wooden table in front of them. resting on the top is a locked wooden box, they open it to find a vial of red liquid. It smells sweet"
+                    add_item("Heath Potion")
+                    st.session_state.inventory.remove("Small Brass Key")
+                else:
+                    outcome = "The Player takes a look at the table and comes across a locked wooden box, they have no way to open it."
+                story = generate_story("The Abandoned Kitchen", "You decide to take alook at the items on top of the table", outcome, outcome)
+                set_results("success", story)
+            st.divider()    
+        if st.session_state.action_complete:
+            show_results()
+            show_move_on_button()
 
 # ============================================================
 # ROOM 5 — LORD'S BEDROOM:

@@ -60,7 +60,7 @@ def generate_story(room, action, outcome, fallback):
     if client is None:
         return fallback
     inventory_text = ", ".join(st.session_state.inventory)
-    prompt = f"""You are a narrator for a gothic, dark and mysterious adventure game.
+    prompt = f""""Write in the voice of a dark, brooding gothic narrator. Use rich, visceral, and atmospheric prose filled with shadows, decay, and dread. Maintain a relentless, intense tone—as if recounting a doomed confession from a candlelit crypt. Favor dramatic pacing, haunting metaphors, and an ominous sense of inevitability. Avoid modern slang, humor, or lightheartedness."
     Player: {st.session_state.player_name}
     Room: {room}
     Health: {st.session_state.health} / {st.session_state.max_health}
@@ -69,7 +69,6 @@ def generate_story(room, action, outcome, fallback):
     Outcome: {outcome}
     Describe what happens in 40 to 60 words.
     Use second person.
-    Use atmospheric gothic intense fantasy language.
     Do not change the outcome.
     Do not change health or inventory.
     Do not introduce new choices.
@@ -99,7 +98,7 @@ def show_player_info():
     st.subheader(f"Name: {st.session_state.player_name}")
     left_column, right_column = st.columns(2)
     with left_column:
-        healthBar = st.progress(st.session_state.health / st.session_state.max_health, text=f"Health: {st.session_state.health}/{st.session_state.max_health}",)
+        st.progress(st.session_state.health / st.session_state.max_health, text=f"Health: {st.session_state.health}/{st.session_state.max_health}",)
     with right_column:
         with st.expander("Inventory"):
             for item in st.session_state.inventory:
@@ -139,7 +138,7 @@ def show_results():
         st.info(message)
 
 def show_move_on_button(text ="Move On"):
-    if st.button(text):
+    if st.button(text, width="stretch"):
         move_on()
 
 def add_item(item):
@@ -166,18 +165,6 @@ def heal_player(amount):
 # ============================================================
 def roll_dice(maxNumber):
     return random.randint(1, maxNumber)
-
-def chance_encounter(button_text, room, action, success_number, success_outcome, success_fallback, failure_outcome, failure_fallback, damage):
-    if st.button(button_text):
-        roll = roll_dice(20)
-        if roll >= success_number:
-            story = generate_story(room, action, success_outcome, success_fallback)
-            set_results("success", story)
-        else:
-            take_damage(damage)
-            story = generate_story(room, action, failure_outcome, failure_fallback)
-            set_results("damage", story, damage)
-        st.rerun()
 
 def attack_ghost():
     st.session_state.combat_started = True
@@ -206,10 +193,8 @@ def attack_ghost():
 
 def use_potion():
     potion_name = "Health Potion"
-    if not has_item(potion_name) and has_item("Heath Potion"):
-        potion_name = "Heath Potion"
     if has_item(potion_name) and st.session_state.health < st.session_state.max_health:
-        if st.button("Use Health Potion"):
+        if st.button("Use Health Potion", width="stretch"):
             recovered = heal_player(10)
             remove_item(potion_name)
             set_results("heal", f"You drink the potion and recover {recovered} HP.", recovered)
@@ -222,7 +207,7 @@ if not st.session_state.game_started:
     "He promises a generous reward for your assistance.")
     st.subheader("Welcome stranger. . To Blackwood manor.")
     entered_name = st.text_input("Please tell me your name?")
-    if st.button("Enter the Manor"):
+    if st.button("Enter the Manor", width="stretch"):
         if entered_name.strip():
             start_game(entered_name.strip())
             st.rerun()
@@ -236,7 +221,7 @@ else:
     if st.session_state.health <= 0:
         show_room("💀 Game Over", "Your strength fades, your knees buckle, and the darkness begins to consume you. The manor has claimed yet another soul.")
         st.error("You failed to overcome the darkness of the manor")
-        if st.button("Restart"):
+        if st.button("Restart", width="stretch"):
             restart_game()
         st.stop()
 
@@ -245,26 +230,32 @@ else:
 # ============================================================
     if room == "Entrance Hall":
         show_room("The Entrance Hall", "You walk inside. The heavy front doors slam shut behind you. Dust covers the furniture, and cobwebs hang from the ceiling. You notice a large portrait a head of you.")
-        if not st.session_state.action_complete:
-            left, middle, right = st.columns(3)
-            with left:
-                if st.button("Try the front door"):
-                    outcome = "The player trys the big heavvy front doors but it seems to be tightly locked"
-                    story = generate_story("The Entrance Hall", "You jump at the sound of the door and turn around", outcome, "You push and pull with all your might but the doors wont open, you are trapped..")
-                    st.warning(story)
-            with middle:
-                if st.button("Search the entrance hall"):
-                    outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
-                    story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
-                    add_item("Small Brass Key")
-                    set_results("item", story, "Small Brass Key")
-            with right:
-                if st.button("Inspect the portrait"):
-                    outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
-                    story = generate_story("The Entrance Hall", "You continue through the hallway", outcome, "You see nothing unsual and decides to leave.")
-                    set_results("success", story)
-                    st.rerun()
-        else:
+
+        st.title("CASE FILE 001")
+        st.subheader("ENTRANCE HALL")
+        st.write("BLACKWOOD MANOR | THE ENTRANCE")
+
+        st.subheader("INVESTIGATION LOG")
+        st.write("01 - THE FRONT DOOR")
+        if st.button("Try the front door", width="stretch"):
+            outcome = "The player trys the big heavvy front doors but it seems to be tightly locked"
+            story = generate_story("The Entrance Hall", "You jump at the sound of the door and turn around", outcome, "You push and pull with all your might but the doors wont open, you are trapped..")
+            st.warning(story)
+
+        st.write("02 - LOOKING AROUND THE ENTRANCE HALL")
+        if st.button("Search the Entrance", width="stretch"):
+            outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
+            story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
+            add_item("Small Brass Key")
+            set_results("item", story, "Small Brass Key")
+
+        st.write("03 - THE PORTRAIT")
+        if st.button("Inspect the portrait", width="stretch"):
+            outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
+            story = generate_story("The Entrance Hall", "You continue through the hallway", outcome, "You see nothing unsual and decides to leave.")
+            set_results("success", story)
+            st.rerun()
+        if st.session_state.action_complete:
             show_results()
             show_move_on_button()
     
@@ -283,21 +274,21 @@ else:
             st.subheader("RESEARCH ACTIVITIES")
 
             st.write("01 - BOOKSHELF RESEARCH")
-            if st.button("Search the bookshelves"):
+            if st.button("Search the bookshelves", width="stretch"):
                 outcome = "The player discovers old books on supernatural creatures, eternal life and the price that must be paid"
                 story = generate_story("The Forgotten Library", "You walk over to some old bookshelves", outcome, "Your suprised at what you find")
                 st.warning(story)
             st.divider()
 
             st.write("02 - WRITING DESK")
-            if st.button("Examine the Desk"):
+            if st.button("Examine the Desk", width="stretch"):
                 outcome = "The player discovers letters revealing Lord Blackwood's obsession with eternal life."
                 story = generate_story("The Forgotten Library", "You see a desk littered with old letters", outcome, "You get a strange feeling about the lord after readinng them")
                 st.warning(story)
             st.divider()
 
             st.write("03 - SCATTERED PAPERS")
-            if st.button("Seacrh the Papers"):
+            if st.button("Seacrh the Papers", width="stretch"):
                 outcome = "The player searches the scattered papers on the floor they discover a piece of paper that reads 'The year the bargain was sealed is the key to what lies hidde. Rememeber the year: 1897"
                 story = generate_story("The Forgotten Library", "You crouch down to look through the scattered papers", outcome, "You found a piece of paper with a code on it you put it away for now")
                 add_item("Combination code - 1897")
@@ -319,7 +310,7 @@ else:
             st.write("HOSTILE ENTITY: LORD BLACKWOOD")
             if not st.session_state.combat_started:
                 st.write("01 - LEAVE THE GHOST")
-                if st.button("Leave"):
+                if st.button("Leave", width="stretch"):
                     take_damage(3)
                     outcome = "The player escapes the ballroom, but the ghost lands a warning strike as they leave"
                     story = generate_story("The Haunted Ballroom", "You flee from Lord Blackwood", outcome, outcome,)
@@ -329,7 +320,7 @@ else:
                 st.write("02 - ATTACK THE GHOST")
             else:
                 st.write("ATTACK THE GHOST")
-            if st.button("Attack the Ghost"):
+            if st.button("Attack the Ghost", width="stretch"):
                 attack_ghost()
         if st.session_state.action_complete:
             show_results()
@@ -353,21 +344,21 @@ else:
         if not st.session_state.action_complete:
 
             st.write("01 - THE CUPBOARDS")
-            if st.button("Search cupboards"):
+            if st.button("Search cupboards", width="stretch"):
                 outcome = "The player walks over to the cupboards, nothing but dust and decay, they find nothing useful"
                 story = generate_story("The Abandoned Kitchen", "You walk over to the cupoards hoping to find something useful", outcome, "You close the cupboard doors and move on")
                 set_results("success", story)
             st.divider()
 
             st.write("02 - THE FIREPLACE")
-            if st.button("Examine the fireplace"):
+            if st.button("Examine the fireplace", width="stretch"):
                 outcome = "The player examines the fireplace but sees nothing but ash and burnt parchments, someone clearly wanted to get rid of it"
                 story = generate_story("The Abandoned Kitchen", "You decide to take a look at the fireplace", outcome, "You find nothing and decide to move on")
                 set_results("success", story)
             st.divider()
 
             st.write("03 - THE TABLE")
-            if st.button("Examine the table"):
+            if st.button("Examine the table", width="stretch"):
                 found_potion = has_item("Small Brass Key")
                 if found_potion:
                     outcome = "The player takes a look at the large wooden table in front of them. resting on the top is a locked wooden box, they open it to find a vial of red liquid. It smells sweet"
@@ -399,21 +390,21 @@ else:
         st.subheader("PERSONAL INVESTIGATION")
 
         st.write("THE WRITING DESK")
-        if st.button("Seach the desk"):
+        if st.button("Seach the desk", width="stretch"):
             outcome = "The player comes across a writing desk littered with old letters containing Lord Blackwoods growing desperation and obsession with eternal life."
             story = generate_story("The Lord's Bedroom", "As you walk through the room you see an old writing desk", outcome, "You finally understand whats happening here.")
             st.warning(story)
         st.divider()
 
         st.write("02 - THE BED")
-        if st.button("Examine the bed"):
+        if st.button("Examine the bed", width="stretch"):
             outcome = "The player looks at the bed and finds nothing but ragged sheets and laid out old clothes. Looks like no one has touched them in years"
             story = generate_story("The Lord's Bedroom", "You look over at the bed", outcome, "You find nothing of interest")
             st.warning(story)
         st.divider()
 
         st.write("03 - THE PORTRAIT")
-        if st.button("Examine the portrait"):
+        if st.button("Examine the portrait", width="stretch"):
             st.session_state.bedroom_panel_found = True
             outcome = "The player notices something unsual about the wall behind the portrait. Taking down the portrait reveals a hidden panel with a four digit code lock "
             story = generate_story("The Lord's Bedroom", "You walk over to the portrait", outcome, "It reveals a secret passageway")
@@ -427,7 +418,7 @@ else:
                 st.subheader("HIDDEN PANEL")
                 st.write("Enter the four-digit combination.")
                 bedroom_code = st.text_input("Combination", max_chars=4, key="bedroom_code")
-                if st.button("Enter"):
+                if st.button("Enter", width="stretch"):
                     if bedroom_code == "1897":
                         st.session_state.bedroom_panel_open = True
                         outcome = "The Player correctly puts in the code, they hear a lock click open and a part of the wall starts sliding open."
@@ -478,7 +469,7 @@ else:
 
         if st.session_state.ritual_ending is None:
             st.write("01 - FIGHT THE HOLLOWED ONE")
-            if st.button("Fight"):
+            if st.button("Fight", width="stretch"):
                 roll = random.randint(1, 10)
                 if roll >= 6:
                     outcome = "The player turns down the offer and choose to fight after a long and rough battle the player finally manages to defeat The Hollowed One, the creature lets out a terrible screeching scream resulting in the manors walls start to crumble around the player, they manage to get out of there just in time. The nightmare of the manor is finally over."
@@ -493,7 +484,7 @@ else:
                 st.rerun()
 
             st.write("02 - ACCEPTING THE DEAL")
-            if st.button("Accept"):
+            if st.button("Accept", width="stretch"):
                 outcome = "The player decides to think about the offer and decides hes life is more important. They think that if they accept they will get to leave the place alive. But the hollowed one has decieved them and makes the player its servent. Destined to do its bidding, send out invitations for other unsuspecting victims the hollowed one can devour"
                 story = generate_story("The Ritual Chamber", "You decide to take the creature's offer thinking it will out you to leave", outcome, "In the end The Hollowed One decieves you")
                 st.session_state.ritual_story = story
@@ -509,5 +500,5 @@ else:
                 st.warning("Ending 3 - The New Servent")
 
             st.write(st.session_state.ritual_story)
-            if st.button("RESTART"):
+            if st.button("RESTART", width="stretch"):
                 restart_game()

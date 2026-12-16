@@ -15,9 +15,6 @@ client = genai.Client(api_key=api_key) if api_key is not None else None
 
 st.set_page_config(page_title="A Soul for the Taking", page_icon= "🕯️", layout="centered")
 
-st.title("👻 A SOUL FOR THE TAKING! 👻")
-st.subheader("One Invitation. One terrible Fate.")
-
 if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
@@ -203,6 +200,12 @@ def use_potion():
 # START SCREEN + INTRODUCTION + NAME INPUT:
 # ============================================================
 if not st.session_state.game_started:
+    st.title("👻 A SOUL FOR THE TAKING! 👻")
+    st.subheader("ONE INVITATION. ONE TERRIBLE FATE.")
+    st.image("images/manor.jpg", use_container_width=400)
+
+    st.divider()
+    
     st.write("You receive a mysterious invitation from Lord Blackwood, asking for help to investigate the strange occourances happening at his mansion. " \
     "He promises a generous reward for your assistance.")
     st.subheader("Welcome stranger. . To Blackwood manor.")
@@ -231,9 +234,12 @@ else:
     if room == "Entrance Hall":
         show_room("The Entrance Hall", "You walk inside. The heavy front doors slam shut behind you. Dust covers the furniture, and cobwebs hang from the ceiling. You notice a large portrait a head of you.")
 
+
+
         st.title("CASE FILE 001")
         st.subheader("ENTRANCE HALL")
         st.write("BLACKWOOD MANOR | THE ENTRANCE")
+        st.image("images/entrance.jpg", use_container_width=400)
 
         st.subheader("INVESTIGATION LOG")
         st.write("01 - THE FRONT DOOR")
@@ -267,6 +273,7 @@ else:
         st.title("ARCHIVE 002")
         st.write("THE FORGOTTEN LIBRARY")
         st.write("BLACKWOOD MANOR | RESTRICTED ARCHIVE")
+        st.image("images/library.jpg", use_container_width=400)
         
         show_room("The Forgotten Library", "You leave the entrance hall and make your way into the forgotten library. Towering bookshelves line the walls, covered in dust and cobwebs. Old books and papers are scattered across the floor. It looks as though nobody has entered this room for years.")
 
@@ -304,6 +311,10 @@ else:
 # ============================================================
     if room == "Haunted Ballroom":
         show_room("The Haunted ballroom", "As you step into the ballroom, a grand piano begins playing by itself. The music is slow and haunting. Suddenly, the music stops. A pale figure appears beside the piano. He's clothes are torn, his face is ghostly and his eyes are filled with fear. He whispers: 'You shouldnd not have come here.. He knows you are here.'' He turns towards you and says 'Leave this place… or die!!'")
+
+        st.title("GHOST REPORT 003")
+        st.subheader("THE HAUNTED BALLROOM")
+        st.image("images/ballroom.jpg", use_container_width=400)
         
         if not st.session_state.action_complete:
             st.subheader("INCIDENT REPORT")
@@ -339,6 +350,7 @@ else:
         st.title("KITCHEN RECORD 004")
         st.subheader("THE ABANDONED KITCHEN")
         st.write("BLACKWOOD MANOR | PROPERTY CONDITION: NEGLECTED")
+        st.image("images/kitchen.jpg", use_container_width=400)
 
         st.subheader("INVESTIGATION RECORDS")
         if not st.session_state.action_complete:
@@ -386,6 +398,7 @@ else:
         st.title("PERSONAL RECORD 005")
         st.subheader("LORD BLACKWOOD'S BEDROOM")
         st.write("BLACKWOOD MANOR | PRIVATE QUARTERS")
+        st.image("images/bedroom.jpg", use_container_width=400)
 
         st.subheader("PERSONAL INVESTIGATION")
 
@@ -438,6 +451,7 @@ else:
         st.title("PASSAGE RECORD 006")
         st.subheader("THE HIDDEN PASSAGE")
         st.write("BLACKWOOD MANOR | RESTRICTED ACCESS")
+        st.image("images/passageway.jpg", use_container_width=400)
 
         show_room("The Secret Passageway", "You step into the narrow stone passageway. The walls are damp, cobwebs everywhere and strange markings have been carved into the stone")
 
@@ -461,6 +475,7 @@ else:
         st.title("FINAL RECORD 007")
         st.subheader("THE RITUAL CHAMBER")
         st.write("BLACKWOOD MANOR | FINAL ENCOUNTER")
+        st.image("images/ritual.jpg", use_container_width=400)
 
         show_room("The Ritual Chamber", "The passageway opens up into a large underground chamber. An ancient alter stands in the middle of the room, surrounded by burning candles and strange symbols etched into the stone floor.")
         

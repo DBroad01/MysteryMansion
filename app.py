@@ -72,10 +72,11 @@ def generate_story(room, action, outcome, fallback):
     Do not use players name."""
 
     try:
-        interaction = client.interactions.create(
-            model="gemini-3.5-flash-lite",
-            input=prompt,
-            generation_config={"thinking_level": "minimal"})
+        with st.spinner("The manor is writing your story... Please wait."):
+            interaction = client.interactions.create(
+                model="gemini-3.5-flash-lite",
+                input=prompt,
+                generation_config={"thinking_level": "minimal"})
         if interaction.output_text:
             return interaction.output_text
         return fallback

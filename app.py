@@ -14,6 +14,43 @@ client = genai.Client(api_key=api_key) if api_key is not None else None
 # ============================================================
 
 st.set_page_config(page_title="A Soul for the Taking", page_icon= "🕯️", layout="centered")
+st.markdown(
+    """
+    <style>
+    .stButton > button {
+        background-color: #8B2635;
+        color: #F0E8DD;
+        border: 1px solid #B76E79;
+        border-radius: 8px;
+        font-family: Georgia, serif;
+        font-size: 16px;
+        font-weight: bold;
+        padding: 10px 20px;
+    }
+    .stButton > button:hover {
+        background-color: #5C1725;
+        color: #FFFFFF;
+        border: 1px solid #D6A0A8;
+    }
+    
+    h1, h2, h3, p, label,
+    .stMarkdown,
+    .stTextInput input {
+        font-family: Georgia, serif;}
+
+    body, p, label, li,
+    .stMarkdown,
+    .stText,
+    .stCaption {
+        color: #E8DCC8;
+    }
+
+    h1, h2, h3 {
+        color: #C9A46A;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 if "game_started" not in st.session_state:
     st.session_state.game_started = False
@@ -233,35 +270,35 @@ else:
 # ROOM 1 — ENTRANCE HALL:
 # ============================================================
     if room == "Entrance Hall":
+        st.image("images/entrance.jpg", use_container_width=400)
         show_room("The Entrance Hall", "You walk inside. The heavy front doors slam shut behind you. Dust covers the furniture, and cobwebs hang from the ceiling. You notice a large portrait a head of you.")
-
-
-
+        
         st.title("CASE FILE 001")
         st.subheader("ENTRANCE HALL")
         st.write("BLACKWOOD MANOR | THE ENTRANCE")
-        st.image("images/entrance.jpg", use_container_width=400)
 
-        st.subheader("INVESTIGATION LOG")
-        st.write("01 - THE FRONT DOOR")
-        if st.button("Try the front door", width="stretch"):
-            outcome = "The player trys the big heavvy front doors but it seems to be tightly locked"
-            story = generate_story("The Entrance Hall", "You jump at the sound of the door and turn around", outcome, "You push and pull with all your might but the doors wont open, you are trapped..")
-            st.warning(story)
+        if not st.session_state.action_complete:
 
-        st.write("02 - LOOKING AROUND THE ENTRANCE HALL")
-        if st.button("Search the Entrance", width="stretch"):
-            outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
-            story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
-            add_item("Small Brass Key")
-            set_results("item", story, "Small Brass Key")
+            st.subheader("INVESTIGATION LOG")
+            st.write("01 - THE FRONT DOOR")
+            if st.button("Try the front door", width="stretch"):
+                outcome = "The player trys the big heavvy front doors but it seems to be tightly locked"
+                story = generate_story("The Entrance Hall", "You jump at the sound of the door and turn around", outcome, "You push and pull with all your might but the doors wont open, you are trapped..")
+                st.warning(story)
 
-        st.write("03 - THE PORTRAIT")
-        if st.button("Inspect the portrait", width="stretch"):
-            outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
-            story = generate_story("The Entrance Hall", "You continue through the hallway", outcome, "You see nothing unsual and decides to leave.")
-            set_results("success", story)
-            st.rerun()
+            st.write("02 - LOOKING AROUND THE ENTRANCE HALL")
+            if st.button("Search the Entrance", width="stretch"):
+                outcome = "The Player looks around the entrance hall, checking old papers scattered on a desk nearby they find a torn note that reads 'What is promised cannot always be undone. the price must be paid' and finds a small brass key"
+                story = generate_story("The Entrance Hall", "You innvestigate the entrance hall", outcome, "You see a torn note with a small brass key underneath.")
+                add_item("Small Brass Key")
+                set_results("item", story, "Small Brass Key")
+
+            st.write("03 - THE PORTRAIT")
+            if st.button("Inspect the portrait", width="stretch"):
+                outcome = "The player walks through a run down entrance hall, they come across a large portrait of lord blackwood they find nothing unsual"
+                story = generate_story("The Entrance Hall", "You continue through the hallway", outcome, "You see nothing unsual and decides to leave.")
+                set_results("success", story)
+                st.rerun()
         if st.session_state.action_complete:
             show_results()
             show_move_on_button()
@@ -403,27 +440,28 @@ else:
 
         st.subheader("PERSONAL INVESTIGATION")
 
-        st.write("THE WRITING DESK")
-        if st.button("Seach the desk", width="stretch"):
-            outcome = "The player comes across a writing desk littered with old letters containing Lord Blackwoods growing desperation and obsession with eternal life."
-            story = generate_story("The Lord's Bedroom", "As you walk through the room you see an old writing desk", outcome, "You finally understand whats happening here.")
-            st.warning(story)
-        st.divider()
+        if not st.session_state.action_complete:
+            st.write("THE WRITING DESK")
+            if st.button("Seach the desk", width="stretch"):
+                outcome = "The player comes across a writing desk littered with old letters containing Lord Blackwoods growing desperation and obsession with eternal life."
+                story = generate_story("The Lord's Bedroom", "As you walk through the room you see an old writing desk", outcome, "You finally understand whats happening here.")
+                st.warning(story)
+            st.divider()
 
-        st.write("02 - THE BED")
-        if st.button("Examine the bed", width="stretch"):
-            outcome = "The player looks at the bed and finds nothing but ragged sheets and laid out old clothes. Looks like no one has touched them in years"
-            story = generate_story("The Lord's Bedroom", "You look over at the bed", outcome, "You find nothing of interest")
-            st.warning(story)
-        st.divider()
+            st.write("02 - THE BED")
+            if st.button("Examine the bed", width="stretch"):
+                outcome = "The player looks at the bed and finds nothing but ragged sheets and laid out old clothes. Looks like no one has touched them in years"
+                story = generate_story("The Lord's Bedroom", "You look over at the bed", outcome, "You find nothing of interest")
+                st.warning(story)
+            st.divider()
 
-        st.write("03 - THE PORTRAIT")
-        if st.button("Examine the portrait", width="stretch"):
-            st.session_state.bedroom_panel_found = True
-            outcome = "The player notices something unsual about the wall behind the portrait. Taking down the portrait reveals a hidden panel with a four digit code lock "
-            story = generate_story("The Lord's Bedroom", "You walk over to the portrait", outcome, "It reveals a secret passageway")
-            set_results("success", story)
-        st.divider()
+            st.write("03 - THE PORTRAIT")
+            if st.button("Examine the portrait", width="stretch"):
+                st.session_state.bedroom_panel_found = True
+                outcome = "The player notices something unsual about the wall behind the portrait. Taking down the portrait reveals a hidden panel with a four digit code lock "
+                story = generate_story("The Lord's Bedroom", "You walk over to the portrait", outcome, "It reveals a secret passageway")
+                set_results("success", story)
+            st.divider()
         if st.session_state.action_complete:
             show_results()
 
@@ -510,6 +548,7 @@ else:
         else:
             if st.session_state.ritual_ending == "Ending 1":
                 st.success("Ending 1 - Freedom")
+                st.balloons()
             elif st.session_state.ritual_ending == "Ending 2":
                 st.error("Ending 2 - Another Lost Soul")
             elif st.session_state.ritual_ending == "Ending 3":
